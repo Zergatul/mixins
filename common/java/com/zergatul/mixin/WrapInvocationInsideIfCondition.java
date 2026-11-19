@@ -10,7 +10,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 @SuppressWarnings("unused")
-public @interface WrapMethodInsideIfCondition {
+public @interface WrapInvocationInsideIfCondition {
     String[] method();
     At[] at();
     boolean remap() default true;

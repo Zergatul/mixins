@@ -6,16 +6,16 @@ import org.spongepowered.asm.mixin.injection.code.Injector;
 import org.spongepowered.asm.mixin.injection.struct.InjectionInfo;
 import org.spongepowered.asm.mixin.transformer.MixinTargetContext;
 
-@InjectionInfo.AnnotationType(WrapMethodInsideIfCondition.class)
+@InjectionInfo.AnnotationType(WrapInvocationInsideIfCondition.class)
 @InjectionInfo.HandlerPrefix("wrap")
-public class WrapMethodInsideIfConditionInjectionInfo extends InjectionInfo {
+public class WrapInvocationInsideIfConditionInjectionInfo extends InjectionInfo {
 
-    public WrapMethodInsideIfConditionInjectionInfo(MixinTargetContext mixin, MethodNode method, AnnotationNode annotation) {
+    public WrapInvocationInsideIfConditionInjectionInfo(MixinTargetContext mixin, MethodNode method, AnnotationNode annotation) {
         super(mixin, method, annotation);
     }
 
     @Override
     protected Injector parseInjector(AnnotationNode annotationNode) {
-        return new WrapMethodInsideIfConditionInjector(this);
+        return new WrapInvocationInsideIfConditionInjector(this);
     }
 }

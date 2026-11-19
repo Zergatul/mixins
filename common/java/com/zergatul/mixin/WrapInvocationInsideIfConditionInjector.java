@@ -13,10 +13,10 @@ import org.spongepowered.asm.util.Bytecode;
 
 import static org.objectweb.asm.Opcodes.*;
 
-public class WrapMethodInsideIfConditionInjector extends Injector {
+public class WrapInvocationInsideIfConditionInjector extends Injector {
 
-    public WrapMethodInsideIfConditionInjector(InjectionInfo info) {
-        super(info, "@WrapMethodInsideIfCondition");
+    public WrapInvocationInsideIfConditionInjector(InjectionInfo info) {
+        super(info, "@WrapInvocationInsideIfCondition");
     }
 
     @Override
@@ -27,13 +27,13 @@ public class WrapMethodInsideIfConditionInjector extends Injector {
         if (instructionNode instanceof MethodInsnNode methodInsnNode) {
             Type returnType = Type.getReturnType(methodInsnNode.desc);
             if (returnType != Type.VOID_TYPE) {
-                throw new InvalidInjectionException(this.info, "@WrapMethodInsideIfCondition should point to void methods.");
+                throw new InvalidInjectionException(this.info, "@WrapInvocationInsideIfCondition should point to void methods.");
             }
 
             InsnList instructions = new InsnList();
             // TODO: validate parameters
             if (!this.isStatic) {
-                throw new InvalidInjectionException(this.info, "@WrapMethodInsideIfCondition - only static supported.");
+                throw new InvalidInjectionException(this.info, "@WrapInvocationInsideIfCondition - only static supported.");
             }
 
             Type[] arguments = Type.getArgumentTypes(methodInsnNode.desc);
@@ -76,7 +76,7 @@ public class WrapMethodInsideIfConditionInjector extends Injector {
             target.insns.insertBefore(instructionNode, instructions);
             target.insns.insert(instructionNode, label);
         } else {
-            throw new InvalidInjectionPointException(this.info, "@WrapMethodInsideIfCondition should point to method instruction.");
+            throw new InvalidInjectionPointException(this.info, "@WrapInvocationInsideIfCondition should point to method instruction.");
         }
     }
 }
