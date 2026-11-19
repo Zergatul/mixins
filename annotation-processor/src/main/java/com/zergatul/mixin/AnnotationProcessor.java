@@ -19,6 +19,7 @@ import java.util.Set;
         "com.zergatul.mixin.ModifyArgument",
         "com.zergatul.mixin.ModifyMethodReturnValue",
         "com.zergatul.mixin.WrapMethodInsideIfCondition",
+        "com.zergatul.mixin.WrapInvocationInsideSynchronized",
         "com.zergatul.mixin.ReplaceMethod"
 })
 @SupportedSourceVersion(SourceVersion.RELEASE_21)
@@ -33,6 +34,7 @@ public class AnnotationProcessor extends AbstractProcessor {
         InjectionInfo.register(ModifyArgumentInjectionInfo.class);
         InjectionInfo.register(ModifyMethodReturnValueInjectionInfo.class);
         InjectionInfo.register(WrapMethodInsideIfConditionInjectionInfo.class);
+        InjectionInfo.register(WrapInvocationInsideSynchronizedInjectionInfo.class);
         InjectionInfo.register(ReplaceMethodInfectionInfo.class);
     }
 

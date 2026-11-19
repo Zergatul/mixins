@@ -14,7 +14,8 @@ public class MixinPlugin implements IMixinConfigPlugin {
     public void onLoad(String s) {
         InjectionInfo.register(ExecuteAfterIfElseConditionInjectionInfo.class);
         InjectionInfo.register(ModifyMethodReturnValueInjectionInfo.class);
-        InjectionInfo.register(WrapMethodInsideIfConditionInjectionInfo.class);
+        InjectionInfo.register(WrapInvocationInsideIfConditionInjectionInfo.class);
+        InjectionInfo.register(WrapInvocationInsideSynchronizedInjectionInfo.class);
         InjectionInfo.register(ReplaceMethodInfectionInfo.class);
         InjectionInfo.register(ModifyArgumentInjectionInfo.class);
         InjectionInfo.register(LiteInjectInjectionInfo.class);
