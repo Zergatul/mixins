@@ -13,7 +13,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String s) {
         InjectionInfo.register(ExecuteAfterIfElseConditionInjectionInfo.class);
-        InjectionInfo.register(ModifyMethodReturnValueInjectionInfo.class);
+        InjectionInfo.register(ModifyInvocationResultInjectionInfo.class);
         InjectionInfo.register(WrapInvocationInsideIfConditionInjectionInfo.class);
         InjectionInfo.register(WrapInvocationInsideSynchronizedInjectionInfo.class);
         InjectionInfo.register(ReplaceMethodInfectionInfo.class);

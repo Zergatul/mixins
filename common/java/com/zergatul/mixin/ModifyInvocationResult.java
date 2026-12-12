@@ -8,10 +8,15 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Targets the invocation itself with {@code @At("INVOKE")}. The static handler takes
+ * the invocation result first and returns a replacement of the same non-void type.
+ * Additional parameters capture operands using {@link InvokeArgument} or {@link InvokeReceiver}.
+ */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 @SuppressWarnings("unused")
-public @interface ModifyMethodReturnValue {
+public @interface ModifyInvocationResult {
     String[] method();
     At[] at();
     Slice[] slice() default {};

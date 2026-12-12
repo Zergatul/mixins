@@ -6,16 +6,17 @@ import org.spongepowered.asm.mixin.injection.code.Injector;
 import org.spongepowered.asm.mixin.injection.struct.InjectionInfo;
 import org.spongepowered.asm.mixin.transformer.MixinTargetContext;
 
-@InjectionInfo.AnnotationType(ModifyMethodReturnValue.class)
-@InjectionInfo.HandlerPrefix("modify")
-public class ModifyMethodReturnValueInjectionInfo extends InjectionInfo {
+@InjectionInfo.AnnotationType(ModifyInvocationResult.class)
+@InjectionInfo.HandlerPrefix("modifyInvocationResult")
+@InjectionInfo.InjectorOrder(InjectionInfo.InjectorOrder.LATE)
+public class ModifyInvocationResultInjectionInfo extends InjectionInfo {
 
-    public ModifyMethodReturnValueInjectionInfo(MixinTargetContext mixin, MethodNode method, AnnotationNode annotation) {
+    public ModifyInvocationResultInjectionInfo(MixinTargetContext mixin, MethodNode method, AnnotationNode annotation) {
         super(mixin, method, annotation);
     }
 
     @Override
     protected Injector parseInjector(AnnotationNode annotationNode) {
-        return new ModifyMethodReturnValueInjector(this);
+        return new ModifyInvocationResultInjector(this);
     }
 }
