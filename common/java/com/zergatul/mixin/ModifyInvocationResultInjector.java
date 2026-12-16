@@ -22,7 +22,8 @@ public class ModifyInvocationResultInjector extends Injector {
             throw invalid("requires a static handler whose first parameter and return type match the non-void invocation result.");
         }
         if (Annotations.getVisibleParameter(methodNode, InvokeArgument.class, 0) != null ||
-                Annotations.getVisibleParameter(methodNode, InvokeReceiver.class, 0) != null) {
+                Annotations.getVisibleParameter(methodNode, InvokeReceiver.class, 0) != null ||
+                Annotations.getVisibleParameter(methodNode, MethodArgument.class, 0) != null) {
             throw invalid("reserves the first parameter for the invocation result.");
         }
     }
@@ -46,14 +47,14 @@ public class ModifyInvocationResultInjector extends Injector {
 
         InsnList after = new InsnList();
         if (methodArgs.length > 1) {
-            captureOperands(target, invocation, after);
+            captureParameters(target, invocation, after);
         }
         // The invocation result is already on the stack as the first handler argument.
         invokeHandler(after);
         target.insns.insert(invocation, after);
     }
 
-    private void captureOperands(Target target, MethodInsnNode invocation, InsnList after) {
+    private void captureParameters(Target target, MethodInsnNode invocation, InsnList after) {
         Type[] operands = Type.getArgumentTypes(invocation.desc);
         boolean hasReceiver = invocation.getOpcode() != INVOKESTATIC;
         if (hasReceiver) {
@@ -63,29 +64,75 @@ public class ModifyInvocationResultInjector extends Injector {
             System.arraycopy(arguments, 0, operands, 1, arguments.length);
         }
 
+        // operand index for @InvokeArgument and @InvokeReceiver, -1 for @MethodArgument
         int[] captures = new int[methodArgs.length - 1];
+        int[] argumentSlots = new int[captures.length];
         int first = operands.length;
         for (int i = 0; i < captures.length; i++) {
-            captures[i] = findOperand(i + 1, operands, hasReceiver);
-            first = Math.min(first, captures[i]);
+            if (Annotations.getVisibleParameter(methodNode, MethodArgument.class, i + 1) != null) {
+                captures[i] = -1;
+                argumentSlots[i] = findMethodArgument(target, i + 1);
+            } else {
+                captures[i] = findOperand(i + 1, operands, hasReceiver);
+                first = Math.min(first, captures[i]);
+            }
         }
 
-        // Spill only the suffix starting at the earliest capture. Fresh slots must
-        // survive across the call even if another injector also stores arguments.
-        int[] locals = target.generateArgMap(operands, first, true);
-        InsnList before = new InsnList();
-        for (int i = operands.length - 1; i >= first; i--) {
-            before.add(new VarInsnNode(operands[i].getOpcode(ISTORE), locals[i]));
+        int[] locals = null;
+        if (first < operands.length) {
+            // Spill only the suffix starting at the earliest capture. Fresh slots must
+            // survive across the call even if another injector also stores arguments.
+            locals = target.generateArgMap(operands, first, true);
+            InsnList before = new InsnList();
+            for (int i = operands.length - 1; i >= first; i--) {
+                before.add(new VarInsnNode(operands[i].getOpcode(ISTORE), locals[i]));
+            }
+            pushArgs(operands, before, locals, first, operands.length);
+            target.insns.insertBefore(invocation, before);
         }
-        pushArgs(operands, before, locals, first, operands.length);
-        target.insns.insertBefore(invocation, before);
 
         Target.Extension extraStack = target.extendStack();
-        for (int index : captures) {
-            after.add(new VarInsnNode(operands[index].getOpcode(ILOAD), locals[index]));
-            extraStack.add(operands[index].getSize());
+        for (int i = 0; i < captures.length; i++) {
+            Type type = methodArgs[i + 1];
+            int slot = captures[i] >= 0 ? locals[captures[i]] : argumentSlots[i];
+            after.add(new VarInsnNode(type.getOpcode(ILOAD), slot));
+            extraStack.add(type.getSize());
         }
         extraStack.apply();
+    }
+
+    private int findMethodArgument(Target target, int parameter) {
+        if (Annotations.getVisibleParameter(methodNode, InvokeArgument.class, parameter) != null ||
+                Annotations.getVisibleParameter(methodNode, InvokeReceiver.class, parameter) != null) {
+            throw invalid("requires exactly one of @InvokeArgument, @InvokeReceiver or @MethodArgument on parameter " + parameter + ".");
+        }
+
+        Type type = methodArgs[parameter];
+        AnnotationNode argument = Annotations.getVisibleParameter(methodNode, MethodArgument.class, parameter);
+        int ordinal = Annotations.getValue(argument, "ordinal", -1);
+        if (ordinal < -1) {
+            throw invalid("invalid @MethodArgument ordinal " + ordinal + ".");
+        }
+        int match = -1;
+        int count = 0;
+        for (int i = 0; i < target.arguments.length; i++) {
+            if (!target.arguments[i].equals(type)) {
+                continue;
+            }
+            if (ordinal == -1) {
+                if (match != -1) {
+                    throw invalid("found multiple method arguments of type " + type + ". Specify @MethodArgument(ordinal = ...).");
+                }
+                match = i;
+            } else if (count++ == ordinal) {
+                match = i;
+                break;
+            }
+        }
+        if (match == -1) {
+            throw invalid("cannot find a method argument of type " + type + (ordinal == -1 ? "." : " with ordinal " + ordinal + "."));
+        }
+        return target.getArgIndices()[match];
     }
 
     private int findOperand(int parameter, Type[] operands, boolean hasReceiver) {
@@ -93,7 +140,7 @@ public class ModifyInvocationResultInjector extends Injector {
         AnnotationNode argument = Annotations.getVisibleParameter(methodNode, InvokeArgument.class, parameter);
         AnnotationNode receiver = Annotations.getVisibleParameter(methodNode, InvokeReceiver.class, parameter);
         if ((argument == null) == (receiver == null)) {
-            throw invalid("requires exactly one of @InvokeArgument or @InvokeReceiver on parameter " + parameter + ".");
+            throw invalid("requires exactly one of @InvokeArgument, @InvokeReceiver or @MethodArgument on parameter " + parameter + ".");
         }
         if (receiver != null) {
             if (!hasReceiver) {
