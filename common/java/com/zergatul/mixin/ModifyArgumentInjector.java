@@ -71,7 +71,6 @@ public class ModifyArgumentInjector extends InvokeInjector {
         InsnList insns = new InsnList();
         Target.Extension extraLocals = target.extendLocals();
 
-        /**/
         int[] extraArguments = new int[methodArgs.length - 1];
         LocalVariableNode[] locals = Locals.getLocalsAt(target.classNode, target.method, node.getOriginalTarget(), Locals.Settings.DEFAULT);
         for (int i = 1; i < methodArgs.length; i++) {
@@ -84,7 +83,7 @@ public class ModifyArgumentInjector extends InvokeInjector {
             int counter = 0;
             boolean found = false;
             for (int j = 0; j < locals.length; j++) {
-                if (locals[j].desc.equals(methodArgs[i].getDescriptor())) {
+                if (locals[j] != null && locals[j].desc != null && locals[j].desc.equals(methodArgs[i].getDescriptor())) {
                     if (counter == ordinal) {
                         extraArguments[i - 1] = locals[j].index;
                         found = true;
@@ -100,7 +99,6 @@ public class ModifyArgumentInjector extends InvokeInjector {
                         "@ModifyArgument injector cannot find local variable for type " + methodArgs[i] + " and ordinal " + ordinal);
             }
         }
-        /**/
 
         injectSingleArgHandler(target, extraLocals, args, argIndex, insns, nested, extraArguments);
 
