@@ -17,6 +17,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
         InjectionInfo.register(WrapInvocationInsideIfConditionInjectionInfo.class);
         InjectionInfo.register(WrapInvocationInsideSynchronizedInjectionInfo.class);
         InjectionInfo.register(ReplaceMethodInfectionInfo.class);
+        InjectionInfo.register(ModifyArgumentInjectionInfo.class);
         InjectionInfo.register(LiteInjectInjectionInfo.class);
         InjectionInfo.register(CancellableLiteInjectInjectionInfo.class);
     }
