@@ -32,7 +32,9 @@ import java.lang.annotation.Target;
  * invocation throws. A null monitor throws {@link NullPointerException}.
  * Constructor invocations and injection before this()/super() are not supported.
  *
- * <p>The default order runs after standard callbacks and redirects. Injectors
+ * <p>In newer Mixin versions the default order runs after standard callbacks and
+ * redirects. Mixin 0.8.5 has no injector order: injectors are applied by mixin
+ * priority, and then in the order of declaration. Injectors
  * which subsequently insert returns or jumps out of the synchronized region can
  * bypass monitor cleanup.
  */

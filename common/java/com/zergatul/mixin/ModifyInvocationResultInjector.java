@@ -82,7 +82,10 @@ public class ModifyInvocationResultInjector extends Injector {
         if (first < operands.length) {
             // Spill only the suffix starting at the earliest capture. Fresh slots must
             // survive across the call even if another injector also stores arguments.
-            locals = target.generateArgMap(operands, first, true);
+            locals = new int[operands.length];
+            for (int i = first; i < operands.length; i++) {
+                locals[i] = target.allocateLocals(operands[i].getSize());
+            }
             InsnList before = new InsnList();
             for (int i = operands.length - 1; i >= first; i--) {
                 before.add(new VarInsnNode(operands[i].getOpcode(ISTORE), locals[i]));
